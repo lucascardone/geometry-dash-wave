@@ -15,10 +15,19 @@ class WaveViewProvider {
     this.lastTrack = null;
 
     this.audio.on("frame", (bins) => this.post({ type: "spectrum", bins: Array.from(bins) }));
-    this.audio.on("beat", (strength) => this.post({ type: "beat", strength }));
+    // audio.js emite { strength, offset }; lo mandamos plano (el webview espera números)
+    this.audio.on("beat", (b) => this.post({ type: "beat", strength: b.strength, offset: b.offset, index: b.index }));
+    this.audio.on("section", (s) => this.post({ type: "section", kind: s.kind, progress: s.progress }));
     this.audio.on("tempo", (t) => this.post({ type: "tempo", ...t }));
+    this.audio.on("song", () => this.post({ type: "song" }));
     this.audio.on("status", (s) => { this.lastStatus = s; this.post({ type: "audioStatus", ...s }); });
-    this.spotify.on("track", (t) => { this.lastTrack = t; this.post({ type: "track", track: t }); });
+    this.spotify.on("track", (t) => {
+      // Otro tema en Spotify: el tempo del anterior ya no sirve, se vuelve a medir de cero
+      const key = (x) => (x && x.title ? `${x.title}|${x.artist}` : "");
+      if (key(this.lastTrack) && key(t) && key(t) !== key(this.lastTrack)) this.audio.resetTempo();
+      this.lastTrack = t;
+      this.post({ type: "track", track: t });
+    });
   }
 
   resolveWebviewView(view) {
@@ -28,13 +37,16 @@ class WaveViewProvider {
     view.webview.html = this.html(view.webview, mediaUri);
 
     view.webview.onDidReceiveMessage((msg) => {
-      if (msg.type === "ready") {
+      if (!msg) return;
+      if (msg.type === "error") {
+        console.error(`[wave-gd] error en el webview: ${msg.message}`);
+      } else if (msg.type === "ready") {
         this.post({ type: "config", config: readConfig() });
         this.post({ type: "highscore", value: this.context.globalState.get(HIGHSCORE_KEY, 0) });
         if (this.lastStatus) this.post({ type: "audioStatus", ...this.lastStatus });
         this.post({ type: "track", track: this.lastTrack });
       } else if (msg.type === "highscore") {
-        this.context.globalState.update(HIGHSCORE_KEY, msg.value);
+        if (Number.isFinite(msg.value) && msg.value >= 0) this.context.globalState.update(HIGHSCORE_KEY, msg.value);
       }
     });
     view.onDidChangeVisibility(() => this.syncRunning());
@@ -99,6 +111,7 @@ function readConfig() {
     sensitivity: c.get("sensitivity"),
     speed: c.get("speed"),
     color: c.get("color"),
+    structureColor: c.get("structureColor"),
     audioCommand: c.get("audioCommand"),
   };
 }

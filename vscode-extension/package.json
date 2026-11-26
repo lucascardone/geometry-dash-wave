@@ -59,16 +59,51 @@
           "description": "Umbral de detección de beats, en desvíos estándar sobre el promedio del último segundo (más bajo = más beats)."
         },
         "waveGd.speed": {
-          "type": "number",
-          "default": 1,
-          "minimum": 0.25,
-          "maximum": 3,
-          "description": "Multiplicador de velocidad del wave."
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "-1",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "enumDescriptions": [
+            "Según la canción (más BPM = más rápido). Sin música, velocidad 1.",
+            "Lenta (<), 8,4 bloques/s.",
+            "Normal (>), 10,4 bloques/s.",
+            "Doble (>>), 12,9 bloques/s.",
+            "Triple (>>>), 15,6 bloques/s.",
+            "Cuádruple (>>>>), 19,2 bloques/s."
+          ],
+          "description": "Velocidad del wave. Son las mismas 5 de Geometry Dash: \"auto\" la elige según la música y la cambia con portales de velocidad."
         },
         "waveGd.color": {
           "type": "string",
           "default": "#00e6ff",
           "description": "Color principal del wave y la estela (hex)."
+        },
+        "waveGd.structureColor": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "celeste",
+            "rojo",
+            "blanco",
+            "fucsia",
+            "verde"
+          ],
+          "enumDescriptions": [
+            "Cambia con cada canción (mismo tema de Spotify = mismo color).",
+            "Siempre celeste.",
+            "Siempre rojo.",
+            "Siempre blanco.",
+            "Siempre fucsia.",
+            "Siempre verde."
+          ],
+          "description": "Color de las luces de las estructuras (pirámides y rombos)."
         },
         "waveGd.audioCommand": {
           "type": "string",

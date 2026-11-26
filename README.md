@@ -2,8 +2,10 @@
 
 Un wave estilo Geometry Dash que vive en la barra lateral de VS Code y se mueve al ritmo de la música que suena en tu compu (Spotify o cualquier otra fuente).
 
-- El laberinto se arma solo siguiendo el tempo: las vueltas caen en el beat y, cuando la canción se pone intensa, se vuelve más cerrado y pasa a **mini wave**.
-- Las paredes y los rombos se iluminan en capas al ritmo de la música.
+- El laberinto se arma solo siguiendo la canción: detecta el tempo (60–190 BPM, pensado para electrónica, dubstep, DnB, phonk, rock, pop y música de GD), el 1 de cada compás y las partes del tema. Las vueltas caen en el beat o en la síncopa del estilo, y cada tramo dura un compás.
+- Sigue la estructura del tema como un nivel hecho a mano: en el **breakdown** el canal se abre y las vueltas son largas, en el **build-up** se va cerrando y las vueltas se aceleran (negras → corcheas → semicorcheas), y en el **drop** todo explota: rombos, canal angosto, estrobo y portal de **mini wave** (o de velocidad, en temas muy rápidos).
+- Se mueve como el wave de Geometry Dash: diagonal a 45° (63° en mini), giro instantáneo y las 5 velocidades del juego (`-1`, `1`, `2`, `3`, `4`). La velocidad cambia con portales de flechas según el BPM.
+- Las paredes y los rombos se iluminan en capas al ritmo de la música, con un color por canción (celeste, rojo, blanco, fucsia o verde).
 - Si no tocás nada, el wave se maneja solo. Si lo agarrás, jugás vos y se guarda tu **récord**.
 
 ## Requisitos
@@ -81,8 +83,9 @@ En `Ctrl+,` buscá **Wave GD**:
 | --- | --- | --- |
 | `waveGd.idleTimeout` | `5` | Segundos sin tocar el wave antes de pasar a modo automático. |
 | `waveGd.sensitivity` | `1.5` | Umbral para detectar beats (más bajo = detecta más beats). Entre `0.5` y `4`. |
-| `waveGd.speed` | `1` | Multiplicador de velocidad. Entre `0.25` y `3`. |
+| `waveGd.speed` | `auto` | Velocidad: las mismas 5 de Geometry Dash (`-1`, `1`, `2`, `3`, `4`). Con `auto` se elige según el BPM de la canción y cambia con portales de velocidad. |
 | `waveGd.color` | `#00e6ff` | Color del wave y de la estela. |
+| `waveGd.structureColor` | `auto` | Color de las estructuras: `auto` (uno por canción) o fijo: `celeste`, `rojo`, `blanco`, `fucsia`, `verde`. |
 | `waveGd.audioCommand` | vacío | Comando propio para capturar audio. Tiene que sacar PCM `s16le`, mono, 22050 Hz por stdout. Vacío = usa `pw-record` o `parec`. |
 
 ## Problemas comunes
